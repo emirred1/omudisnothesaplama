@@ -495,22 +495,27 @@ function Calculator() {
         </div>
       </div>
       
-      <footer className="w-full max-w-md mt-10 mb-6 flex items-center justify-center gap-4">
-        <div className={`h-[1px] flex-grow ${darkMode ? 'bg-zinc-900' : 'bg-zinc-200'}`}></div>
-        <p className={`text-[9px] font-bold uppercase tracking-[0.2em] ${darkMode ? 'text-zinc-600' : 'text-zinc-400'}`}>
-          Made by{' '}
-          <a
-            href="https://www.instagram.com/emirdemyr/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`transition-colors hover:underline underline-offset-2 ${
-              darkMode ? 'text-zinc-400 hover:text-zinc-200' : 'text-zinc-500 hover:text-zinc-700'
-            }`}
-          >
-            Emir
-          </a>
+      <footer className="w-full max-w-md mt-10 mb-6 space-y-3 text-center">
+        <div className="flex items-center justify-center gap-4">
+          <div className={`h-[1px] flex-grow ${darkMode ? 'bg-zinc-900' : 'bg-zinc-200'}`}></div>
+          <p className={`text-[9px] font-bold uppercase tracking-[0.2em] ${darkMode ? 'text-zinc-600' : 'text-zinc-400'}`}>
+            Made by{' '}
+            <a
+              href="https://www.instagram.com/emirdemyr/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`transition-colors hover:underline underline-offset-2 ${
+                darkMode ? 'text-zinc-400 hover:text-zinc-200' : 'text-zinc-500 hover:text-zinc-700'
+              }`}
+            >
+              Emir
+            </a>
+          </p>
+          <div className={`h-[1px] flex-grow ${darkMode ? 'bg-zinc-900' : 'bg-zinc-200'}`}></div>
+        </div>
+        <p className={`text-xs ${darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>
+          Bu site, üniversitenin resmî not hesaplama aracı değildir. Hesaplamalar küçük hatalar içerebilir.
         </p>
-        <div className={`h-[1px] flex-grow ${darkMode ? 'bg-zinc-900' : 'bg-zinc-200'}`}></div>
       </footer>
     </main>
   );
