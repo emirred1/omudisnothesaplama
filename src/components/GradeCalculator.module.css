@@ -101,7 +101,7 @@
 .average { display: flex; align-items: baseline; gap: 10px; font-size: 64px; line-height: 1.2; font-weight: 500; letter-spacing: -3px; font-variant-numeric: tabular-nums; margin-top: 8px; }
 .outOf { font-size: 13px; letter-spacing: 0; color: var(--muted); font-weight: 400; }
 .resultCaption { font-size: 11px; color: var(--muted); margin-top: 3px; }
-.semesterResults { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; border-top: 1px solid var(--line); margin-top: 24px; padding-top: 18px; }
+.semesterResults { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; border-bottom: 1px solid var(--line); margin-bottom: 18px; padding-bottom: 18px; }
 .semesterResults > div + div { border-left: 1px solid var(--line); padding-left: 20px; }
 .semesterResults p { font-size: 11px; color: var(--muted); }
 .semesterResults strong { font-size: 24px; font-weight: 500; display: block; margin-top: 5px; font-variant-numeric: tabular-nums; }

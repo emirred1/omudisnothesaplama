@@ -245,14 +245,14 @@ function Calculator() {
             <aside id="sonuclar" className={styles.sidebar} aria-labelledby="results-title">
               <section className={styles.resultCard}>
                 <p className={`${styles.sectionKicker} ${styles.resultHeader}`}>02 / SONUÇLARIN</p>
-                <h2 id="results-title">Genel vize ortalaman</h2>
-                <div className={styles.average} aria-live="polite" aria-atomic="true"><span className={styles.srOnly}>Genel vize ortalaması: </span>{hasScores ? format.format(results.vizeAvg) : '—'}<span className={styles.outOf}>/ 100</span></div>
-                <p className={styles.resultCaption}>Yıl sonu notuna %50 etkili</p>
-
                 <div className={styles.semesterResults}>
                   <div><p>Güz ortalaması</p><strong>{current.guz.some((course) => course.score !== '') ? format.format(results.guzAvg) : '—'}</strong></div>
                   <div><p>Bahar ortalaması</p><strong>{current.bahar.some((course) => course.score !== '') ? format.format(results.baharAvg) : '—'}</strong></div>
                 </div>
+
+                <h2 id="results-title">Genel vize ortalaman</h2>
+                <div className={styles.average} aria-live="polite" aria-atomic="true"><span className={styles.srOnly}>Genel vize ortalaması: </span>{hasScores ? format.format(results.vizeAvg) : '—'}<span className={styles.outOf}>/ 100</span></div>
+                <p className={styles.resultCaption}>Yıl sonu notuna %50 etkili</p>
 
                 <div className={styles.finalTarget}>
                   <div className={styles.targetHeading}><Icon name="target" /><h3>Final hedefin</h3></div>
