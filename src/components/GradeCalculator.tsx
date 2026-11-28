@@ -21,6 +21,8 @@ const clientSnapshot = () => true;
 const serverSnapshot = () => false;
 type Period = keyof SemesterCourses;
 type ClassKey = keyof AllCoursesData;
+const PERIODS = ['guz', 'bahar'] as const;
+const PERIOD_NAMES = { guz: 'Güz', bahar: 'Bahar' } as const;
 type IconName = 'moon' | 'sun' | 'arrow' | 'reset' | 'check' | 'info' | 'target';
 
 function Icon({ name, className }: { name: IconName; className?: string }) {
@@ -117,6 +119,7 @@ function Calculator() {
     localStorage.getItem('uni_class_v9') === 'sinif2' ? 'sinif2' : 'sinif1'
   );
   const [period, setPeriod] = useState<Period>('guz');
+  const [classSlide, setClassSlide] = useState<'left' | 'right'>();
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem('uni_theme_v9') === 'dark');
   const scoreTrackedKeys = useRef(new Set<string>());
 
@@ -162,7 +165,7 @@ function Calculator() {
   const hasScores = totalEntered > 0;
   const isComplete = totalEntered === all.length;
   const totalCredit = courses.reduce((total, course) => total + course.credit, 0);
-  const periodName = period === 'guz' ? 'Güz' : 'Bahar';
+  const periodName = PERIOD_NAMES[period];
   const className = activeClass === 'sinif1' ? 'Dönem 1' : 'Dönem 2';
 
   return (
@@ -189,40 +192,49 @@ function Calculator() {
               <h1 id="page-title" className={styles.srOnly}>OMÜ Diş Not Hesaplama</h1>
               <p className={styles.introDescription}>Ders bloğu ortalamanı ve final hedefini hesapla.</p>
             </div>
-            <a href="#sonuclar" className={styles.resultLink}>Sonucu gör <Icon name="arrow" /></a>
           </section>
 
           <div className={styles.workspace}>
             <section id="dersler" className={styles.coursePanel} aria-labelledby="courses-title">
               <div className={styles.panelHeader}>
                 <div><p className={styles.sectionKicker}>01 / NOT GİRİŞİ</p><h2 id="courses-title">Derslerin</h2></div>
-                <div className={styles.classPicker} role="group" aria-label="Sınıf seçimi">
-                  {(['sinif1', 'sinif2'] as const).map((key, index) => (
-                    <button key={key} aria-pressed={activeClass === key} onClick={() => {
-                      if (activeClass === key) return;
-                      setActiveClass(key);
-                      analytics.selectDonem(key === 'sinif1' ? 'donem_1' : 'donem_2');
-                    }}>Dönem {index + 1}</button>
-                  ))}
+                <div className={styles.pickers}>
+                  <div className={styles.segmentedPicker} data-second={activeClass === 'sinif2'} role="group" aria-label="Dönem seçimi">
+                    {(['sinif1', 'sinif2'] as const).map((key, index) => (
+                      <button key={key} type="button" aria-pressed={activeClass === key} aria-controls="course-list" onClick={() => {
+                        if (activeClass === key) return;
+                        setClassSlide(key === 'sinif1' ? 'left' : 'right');
+                        setActiveClass(key);
+                        analytics.selectDonem(key === 'sinif1' ? 'donem_1' : 'donem_2');
+                      }}>Dönem {index + 1}</button>
+                    ))}
+                  </div>
+                  <div className={styles.segmentedPicker} data-second={period === 'bahar'} role="group" aria-label="Yarıyıl seçimi">
+                    {PERIODS.map((key) => (
+                      <button key={key} type="button" aria-pressed={period === key} aria-controls="course-list" onClick={() => {
+                        if (period === key) return;
+                        setPeriod(key);
+                        analytics.selectYariyil(key);
+                      }}>{PERIOD_NAMES[key]}</button>
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              <div className={styles.semesterBar}>
-                <div className={styles.semesterPicker} role="group" aria-label="Yarıyıl seçimi">
-                  {(['guz', 'bahar'] as const).map((key) => (
-                    <button key={key} aria-pressed={period === key} aria-controls="course-list" onClick={() => {
-                      if (period === key) return;
-                      setPeriod(key);
-                      analytics.selectYariyil(key);
-                    }}>{key === 'guz' ? 'Güz' : 'Bahar'} yarıyılı<span className={styles.tabDot} /></button>
-                  ))}
-                </div>
-                <span className={styles.creditBadge}>{format.format(totalCredit)} kredi</span>
+              <div className={styles.listHeading}>
+                <span>DERS / KREDİ <span className={styles.creditBadge}>{format.format(totalCredit)} kredi</span></span>
+                <span>NOT <span className={styles.range}>/ 100</span></span>
               </div>
-
-              <div className={styles.listHeading}><span>DERS / KREDİ</span><span>NOT <span className={styles.range}>/ 100</span></span></div>
-              <div id="course-list" aria-label={`${className} ${periodName} dersleri`}>
-                <CourseList courses={courses} classKey={activeClass} period={period} onChange={updateScore} />
+              <div id="course-list" className={styles.courseViewport}>
+                <div key={activeClass} className={styles.classSlide} data-direction={classSlide}>
+                  <div className={styles.courseTrack} data-second={period === 'bahar'}>
+                    {PERIODS.map((key) => (
+                      <div key={key} className={styles.courseSlide} inert={key !== period} role="group" aria-label={`${className} ${PERIOD_NAMES[key]} dersleri`}>
+                        <CourseList courses={current[key]} classKey={activeClass} period={key} onChange={updateScore} />
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
               <div className={styles.panelFooter}>
                 <p><Icon name="check" /> {entered}/{courses.length} not girildi</p>

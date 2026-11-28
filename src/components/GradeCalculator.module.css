@@ -38,12 +38,10 @@
 .academicYear { font-size: 12px; font-weight: 550; padding: 6px 12px; border: 1px solid var(--line); border-radius: 30px; }
 .iconButton { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink); }
 .iconButton:hover { background: var(--accent-soft); border-color: var(--accent); }
-.intro { padding: 48px 0 36px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.intro { padding: 48px 0 36px; }
 .eyebrow { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 10px; line-height: 1.8; letter-spacing: 1.5px; font-weight: 600; }
 .eyebrow > span { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
 .introDescription { font-size: 14px; line-height: 1.7; color: var(--muted); margin-top: 12px; }
-.resultLink { display: inline-flex; min-height: 44px; align-items: center; gap: 12px; color: var(--accent); font-size: 13px; white-space: nowrap; }
-.resultLink:hover { text-decoration: underline; text-underline-offset: 5px; }
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 24px; align-items: start; }
 .coursePanel, .resultCard, .guideCard { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
 .coursePanel { overflow: hidden; scroll-margin-top: 24px; }
@@ -51,20 +49,28 @@
 .sectionKicker { font-size: 10px; font-weight: 600; letter-spacing: 1.5px; }
 .panelHeader .sectionKicker { color: var(--muted); }
 .panelHeader h2 { font-size: 25px; font-weight: 600; letter-spacing: -.8px; margin-top: 6px; }
-.classPicker { display: flex; padding: 4px; gap: 4px; background: var(--surface-soft); border: 1px solid var(--line); border-radius: 12px; }
-.classPicker button { min-height: 44px; padding: 0 15px; font-size: 12px; font-weight: 600; border-radius: 8px; color: var(--muted); }
-.classPicker button[aria-pressed='true'] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px #0000000d; }
-.classPicker button:hover { color: var(--accent); }
-.semesterBar { padding: 0 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); }
-.semesterPicker { display: flex; gap: 25px; }
-.semesterPicker button { min-height: 52px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 550; color: var(--muted); border-bottom: 2px solid transparent; }
-.semesterPicker button[aria-pressed='true'] { color: var(--accent); border-bottom-color: var(--accent); }
-.semesterPicker button:hover { color: var(--accent); }
-.tabDot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; visibility: hidden; }
-[aria-pressed='true'] > .tabDot { visibility: visible; }
-.creditBadge { font-size: 11px; font-weight: 550; color: var(--muted); background: var(--surface-soft); padding: 5px 9px; border-radius: 6px; white-space: nowrap; }
-.listHeading { display: flex; justify-content: space-between; padding: 19px 28px 9px; color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: 1px; }
+.pickers { display: grid; gap: 8px; width: min(100%, 200px); }
+.segmentedPicker { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px; background: var(--surface-soft); border: 1px solid var(--line); border-radius: 12px; }
+.segmentedPicker::before { content: ''; position: absolute; z-index: -1; inset: 4px auto 4px 4px; width: calc(50% - 4px); border-radius: 8px; background: var(--surface); box-shadow: 0 1px 4px #0000000d, inset 0 0 0 1px var(--line); transition: transform 250ms cubic-bezier(.22,.61,.36,1); }
+.segmentedPicker[data-second='true']::before { transform: translateX(100%); }
+.segmentedPicker button { min-height: 44px; padding: 0 6px; font-size: 12px; font-weight: 600; border-radius: 8px; color: var(--muted); }
+.segmentedPicker button[aria-pressed='true'] { color: var(--ink); }
+.segmentedPicker button:hover { color: var(--accent); }
+.creditBadge { font-size: 11px; font-weight: 550; letter-spacing: 0; color: var(--muted); background: var(--surface-soft); padding: 4px 8px; border-radius: 6px; white-space: nowrap; }
+.listHeading { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding: 15px 28px 6px; color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: 1px; }
+.listHeading > span:first-child { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .range { font-weight: 400; letter-spacing: 0; }
+.courseViewport { overflow: clip; }
+.classSlide[data-direction='left'] { --slide-from: -18%; }
+.classSlide[data-direction='right'] { --slide-from: 18%; }
+.classSlide[data-direction] { animation: course-enter 300ms cubic-bezier(.22,.61,.36,1) both; }
+@keyframes course-enter {
+  from { transform: translateX(var(--slide-from)); opacity: .4; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.courseTrack { display: grid; width: 200%; grid-template-columns: repeat(2, minmax(0, 1fr)); transition: transform 320ms cubic-bezier(.22,.61,.36,1); }
+.courseTrack[data-second='true'] { transform: translateX(-50%); }
+.courseSlide[inert] { contain: size; }
 .courseList { list-style: none; padding: 0 28px; }
 .course { border-bottom: 1px solid var(--line); padding: 16px 0; }
 .course:last-child { border-bottom: 0; }
@@ -137,11 +143,9 @@
   .container { padding: 0 24px; }
   .workspace { grid-template-columns: minmax(0, 1fr) 310px; gap: 20px; }
   .panelHeader { flex-wrap: wrap; }
-  .panelHeader, .semesterBar { padding-left: 20px; padding-right: 20px; }
+  .panelHeader { padding-left: 20px; padding-right: 20px; }
   .courseList { padding: 0 20px; }
   .listHeading, .panelFooter { padding-left: 20px; padding-right: 20px; }
-  .semesterPicker { gap: 14px; }
-  .semesterPicker button { font-size: 12px; gap: 5px; }
   .resultCard { padding: 23px; }
 }
 
@@ -151,17 +155,14 @@
   .brandTitle { font-size: 19px; }
   .headerActions { gap: 8px; }
   .academicYear { display: none; }
-  .intro { padding: 28px 0 22px; flex-wrap: wrap; gap: 8px; }
+  .intro { padding: 28px 0 22px; }
   .eyebrow { font-size: 9px; letter-spacing: 1px; }
   .introDescription { max-width: 280px; font-size: 13px; }
-  .resultLink { font-size: 12px; gap: 7px; }
   .workspace { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .panelHeader { flex-wrap: nowrap; gap: 12px; padding: 22px 20px; }
   .panelHeader h2 { font-size: 23px; }
-  .classPicker button { padding: 0 12px; font-size: 11px; }
+  .pickers { max-width: 160px; }
   .sidebar { position: static; }
-  .semesterPicker { gap: 22px; }
-  .semesterPicker button { font-size: 12px; }
   .courseRow { gap: 10px; }
   .courseNumber { width: 16px; }
   .courseName label { font-size: 13px; }
@@ -175,14 +176,14 @@
 
 @media (max-width: 360px) {
   .container { padding: 0 14px; }
-  .panelHeader { flex-wrap: wrap; }
+  .panelHeader { flex-wrap: wrap; padding-left: 16px; padding-right: 16px; }
+  .pickers { width: 100%; max-width: none; }
   .eyebrow { font-size: 8px; }
   .courseList { padding: 0 16px; }
-  .semesterBar { padding: 0 16px; gap: 8px; }
-  .semesterPicker { gap: 12px; }
+  .listHeading { padding-left: 16px; padding-right: 16px; }
   .creditBadge { font-size: 10px; padding: 5px 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app *, .app *::before, .app *::after { transition: none !important; scroll-behavior: auto !important; }
+  .app *, .app *::before, .app *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
