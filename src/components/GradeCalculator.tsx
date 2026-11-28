@@ -188,7 +188,7 @@ function Calculator() {
           <section className={styles.intro} aria-labelledby="page-title">
             <div>
               <p className={styles.eyebrow}><span /> ONDOKUZ MAYIS ÜNİVERSİTESİ · DİŞ HEKİMLİĞİ</p>
-              <h1 id="page-title">Notlarını gir.<br className={styles.mobileBreak} /> <span>Önünü gör.</span></h1>
+              <h1 id="page-title" className={styles.srOnly}>OMÜ Diş Not Hesaplama</h1>
               <p className={styles.introDescription}>Ders bloğu ortalamanı ve final hedefini birlikte hesaplayalım.</p>
             </div>
             <a href="#sonuclar" className={styles.resultLink}>Sonucu gör <Icon name="arrow" /></a>
