@@ -1,7 +1,16 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import { analytics } from '@/lib/analytics';
+import {
+  calculateBlockResults,
+  DEFAULT_COURSES,
+  HISTOLOGY_PRACTICAL_WEIGHT,
+  restoreCourses,
+  type AllCoursesData,
+  type Course,
+  type SemesterCourses,
+} from '@/lib/ders-bloklari';
 
 // ==========================================
 // 1. AYARLAR VE MÜFREDAT
@@ -11,17 +20,12 @@ const UNI_NAME_LINE1 = "Ondokuz Mayıs Üniversitesi";
 const UNI_NAME_LINE2 = "Diş Hekimliği Fakültesi";
 const BASLIK_ALT = "ORTALAMA HESAPLAMA"; 
 
-const GECME_NOTU = 60; 
-const FINAL_BARAJI = 50; 
-
-// Histoloji ve Embriyoloji: tek ders (2.5 AKTS), teorik %92 + pratik %8
-const HISTOLOGY_THEORY_WEIGHT = 0.92;
-const HISTOLOGY_PRACTICAL_WEIGHT = 0.08;
-const HISTOLOGY_COMBINED_CREDIT = 2.5;
-// Güz histoloji: teorik + pratik (%92 + %8). Bahar histoloji: tek birleşik not (2.5 AKTS).
-const HISTOLOGY_PAIRS: { theoryId: number; practicalId: number }[] = [
-  { theoryId: 3, practicalId: 11 },
-];
+const SCORES_KEY = 'uni_data_2026_2027';
+const LEGACY_SCORES_KEY = 'uni_data_v9';
+const averageFormat = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2 });
+const subscribeToHydration = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 type PracticalDisplay = 'weighted' | 'credit';
 
@@ -39,17 +43,6 @@ const DONEM1_GUZ_GROUPS: TheoryPracticalGroup[] = [
 const DONEM1_BAHAR_GROUPS: TheoryPracticalGroup[] = [
   { theoryId: 101, practicalId: 110, practicalDisplay: 'credit' },
 ];
-
-type Course = {
-  id: number;
-  name: string;
-  credit: number;
-  score: string;
-  isPracticalPart?: boolean;
-};
-
-type SemesterCourses = { guz: Course[]; bahar: Course[] };
-type AllCoursesData = { sinif1: SemesterCourses; sinif2: SemesterCourses };
 
 type CourseGroupItem = {
   kind: 'group';
@@ -88,118 +81,6 @@ const buildGroupedCourseList = (
 
   return items;
 };
-
-const migrateGuzHistologyCourses = (list: Course[]): Course[] =>
-  list.map((course) => {
-    if (course.id === 3) {
-      return {
-        ...course,
-        name: 'Histoloji ve Embriyoloji',
-        credit: HISTOLOGY_COMBINED_CREDIT,
-        isPracticalPart: undefined,
-      };
-    }
-    if (course.id === 11) {
-      return {
-        ...course,
-        name: 'Histoloji ve Embriyoloji Pratik',
-        credit: 0,
-        isPracticalPart: true,
-      };
-    }
-    return course;
-  });
-
-const migrateBaharHistologyCourses = (list: Course[]): Course[] => {
-  const theory = list.find((c) => c.id === 103);
-  const practical = list.find((c) => c.id === 111);
-
-  let mergedScore = theory?.score ?? '';
-  if (
-    theory &&
-    practical &&
-    theory.score !== '' &&
-    practical.score !== ''
-  ) {
-    const theoryScore = parseFloat(theory.score.toString());
-    const practicalScore = parseFloat(practical.score.toString());
-    mergedScore = String(
-      theoryScore * HISTOLOGY_THEORY_WEIGHT + practicalScore * HISTOLOGY_PRACTICAL_WEIGHT
-    );
-  }
-
-  return list
-    .filter((c) => c.id !== 111)
-    .map((course) => {
-      if (course.id === 103) {
-        return {
-          ...course,
-          name: 'Histoloji Teorik + Pratik',
-          credit: HISTOLOGY_COMBINED_CREDIT,
-          score: mergedScore,
-          isPracticalPart: undefined,
-        };
-      }
-      return course;
-    });
-};
-
-const migrateAllCourses = (data: AllCoursesData): AllCoursesData => ({
-  sinif1: {
-    guz: migrateGuzHistologyCourses(data.sinif1.guz),
-    bahar: migrateBaharHistologyCourses(data.sinif1.bahar),
-  },
-  sinif2: data.sinif2,
-});
-
-// --- 1. SINIF DERSLERİ ---
-const GUZ_DERSLERI_1: Course[] = [
-  { id: 1, name: 'Anatomi', credit: 2, score: '' },
-  { id: 10, name: 'Anatomi Pratik', credit: 1, score: '' },
-  { id: 2, name: 'Fizyoloji', credit: 2, score: '' },
-  { id: 3, name: 'Histoloji ve Embriyoloji', credit: HISTOLOGY_COMBINED_CREDIT, score: '' },
-  { id: 4, name: 'Organik Kimya', credit: 2, score: '' },
-  { id: 5, name: 'Diş Anatomisi ve Fizyolojisi', credit: 1, score: '' },
-  { id: 6, name: 'Dental Materyaller', credit: 1, score: '' },
-  { id: 7, name: 'Tıbbi Biyokimya', credit: 2, score: '' },
-  { id: 8, name: 'Tıbbi Biyoloji ve Genetik', credit: 2, score: '' },
-  { id: 9, name: 'Öğrenci Oryantasyonu ve Diş Hekimliği Tarihi', credit: 1, score: '' },
-  { id: 11, name: 'Histoloji ve Embriyoloji Pratik', credit: 0, score: '', isPracticalPart: true },
-];
-
-const BAHAR_DERSLERI_1: Course[] = [
-  { id: 101, name: 'Anatomi', credit: 2, score: '' },
-  { id: 110, name: 'Anatomi Pratik', credit: 1, score: '' },
-  { id: 102, name: 'Fizyoloji', credit: 2, score: '' },
-  { id: 103, name: 'Histoloji Teorik + Pratik', credit: HISTOLOGY_COMBINED_CREDIT, score: '' },
-  { id: 104, name: 'Biyoistatistik', credit: 1, score: '' },
-  { id: 105, name: 'Diş Anatomisi ve Fizyolojisi', credit: 1, score: '' },
-  { id: 106, name: 'Dental Materyaller', credit: 1, score: '' },
-  { id: 107, name: 'Biyofizik', credit: 2, score: '' },
-  { id: 108, name: 'Mikrobiyoloji', credit: 1, score: '' },
-];
-
-// --- 2. SINIF DERSLERİ ---
-const GUZ_DERSLERI_2: Course[] = [
-  { id: 201, name: 'Protetik Diş Tedavisi', credit: 2, score: '' },
-  { id: 202, name: 'Restoratif Diş Tedavisi', credit: 2, score: '' },
-  { id: 203, name: 'Endodonti', credit: 2, score: '' },
-  { id: 204, name: 'Patoloji', credit: 1, score: '' },
-  { id: 205, name: 'Mikrobiyoloji', credit: 1, score: '' },
-  { id: 206, name: 'Periodontoloji', credit: 1, score: '' },
-  { id: 207, name: 'Pedodonti', credit: 1, score: '' },
-  { id: 208, name: 'Farmakoloji', credit: 1, score: '' },
-];
-
-const BAHAR_DERSLERI_2: Course[] = [
-  { id: 301, name: 'Protetik Diş Tedavisi', credit: 2, score: '' },
-  { id: 302, name: 'Restoratif Diş Tedavisi', credit: 2, score: '' },
-  { id: 303, name: 'Endodonti', credit: 2, score: '' },
-  { id: 304, name: 'Ağız Diş ve Çene Radyolojisi', credit: 1, score: '' },
-  { id: 305, name: 'Ağız Diş ve Çene Cerrahisi', credit: 2, score: '' },
-  { id: 306, name: 'Periodontoloji', credit: 1, score: '' },
-  { id: 307, name: 'Kariyer Planlama', credit: 1, score: '' },
-];
 
 // ==========================================
 // KODUN GERİ KALANI
@@ -288,7 +169,7 @@ function SemesterCourseList({
                         darkMode ? 'text-zinc-600' : 'text-zinc-400'
                       }`}
                     >
-                      %8
+                      %{HISTOLOGY_PRACTICAL_WEIGHT * 100}
                     </span>
                   ) : (
                     <span
@@ -364,102 +245,28 @@ function SemesterCourseList({
 }
 
 export default function Home() {
-  const [allCourses, setAllCourses] = useState<AllCoursesData>({
-    sinif1: { guz: GUZ_DERSLERI_1, bahar: BAHAR_DERSLERI_1 },
-    sinif2: { guz: GUZ_DERSLERI_2, bahar: BAHAR_DERSLERI_2 },
-  });
-  
-  const [activeClass, setActiveClass] = useState('sinif1');
-  const [activeTab, setActiveTab] = useState('guz');
-  
-  const [results, setResults] = useState({
-    guzAvg: 0, baharAvg: 0, vizeAvg: 0, neededFinal: 0
-  });
+  const isHydrated = useSyncExternalStore(subscribeToHydration, getClientSnapshot, getServerSnapshot);
+  return isHydrated ? <Calculator /> : null;
+}
 
-  const [darkMode, setDarkMode] = useState(false);
-  const [isLoaded, setIsLoaded] = useState(false);
+function Calculator() {
+  const [allCourses, setAllCourses] = useState(() => restoreCourses(
+    localStorage.getItem(SCORES_KEY) ?? localStorage.getItem(LEGACY_SCORES_KEY)
+  ));
+  
+  const [activeClass, setActiveClass] = useState<keyof AllCoursesData>(() =>
+    localStorage.getItem('uni_class_v9') === 'sinif2' ? 'sinif2' : 'sinif1'
+  );
+  const [activeTab, setActiveTab] = useState<keyof SemesterCourses>('guz');
+
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('uni_theme_v9') === 'dark');
   const scoreTrackedKeys = useRef(new Set<string>());
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem('uni_theme_v9');
-    const savedData = localStorage.getItem('uni_data_v9');
-    const savedClass = localStorage.getItem('uni_class_v9');
-
-    if (savedTheme === 'dark') setDarkMode(true);
-    if (savedData) setAllCourses(migrateAllCourses(JSON.parse(savedData) as AllCoursesData));
-    if (savedClass) setActiveClass(savedClass);
-    setIsLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (isLoaded) {
-      localStorage.setItem('uni_theme_v9', darkMode ? 'dark' : 'light');
-      localStorage.setItem('uni_data_v9', JSON.stringify(allCourses));
-      localStorage.setItem('uni_class_v9', activeClass);
-    }
-    calculateAll();
-  }, [allCourses, activeClass, darkMode, isLoaded]);
-
-  // --- HESAPLAMA ---
-  const getHistologyCombinedScore = (theoryScore: number, practicalScore: number | null) => {
-    if (practicalScore !== null) {
-      return theoryScore * HISTOLOGY_THEORY_WEIGHT + practicalScore * HISTOLOGY_PRACTICAL_WEIGHT;
-    }
-    return theoryScore;
-  };
-
-  const getAverageOfList = (list: Course[]) => {
-    const practicalIds = new Set<number>(HISTOLOGY_PAIRS.map((p) => p.practicalId));
-    const listById = Object.fromEntries(list.map((c) => [c.id, c]));
-
-    let totalWeightedScore = 0;
-    let totalCredits = 0;
-
-    list.forEach((course) => {
-      if (practicalIds.has(course.id)) return;
-
-      const pair = HISTOLOGY_PAIRS.find((p) => p.theoryId === course.id);
-      if (pair) {
-        if (course.score === '') return;
-
-        const theoryScore = parseFloat(course.score.toString());
-        const practicalCourse = listById[pair.practicalId];
-        const practicalScore =
-          practicalCourse?.score !== ''
-            ? parseFloat(practicalCourse.score.toString())
-            : null;
-
-        const combined = getHistologyCombinedScore(theoryScore, practicalScore);
-        totalWeightedScore += combined * HISTOLOGY_COMBINED_CREDIT;
-        totalCredits += HISTOLOGY_COMBINED_CREDIT;
-        return;
-      }
-
-      if (course.score !== '' && course.credit) {
-        const scoreVal = parseFloat(course.score.toString());
-        const creditVal = parseFloat(course.credit.toString());
-        totalWeightedScore += scoreVal * creditVal;
-        totalCredits += creditVal;
-      }
-    });
-
-    if (totalCredits === 0) return 0;
-    return totalWeightedScore / totalCredits;
-  };
-
-  const calculateAll = () => {
-    const currentClassData: SemesterCourses = allCourses[activeClass as keyof AllCoursesData];
-    let guz = Math.round(getAverageOfList(currentClassData.guz));
-    let bahar = Math.round(getAverageOfList(currentClassData.bahar));
-    let vize = Math.round((guz + bahar) / 2);
-
-    const currentPoints = vize * 0.5;
-    let needed = (GECME_NOTU - currentPoints) / 0.5;
-
-    if (needed < FINAL_BARAJI) needed = FINAL_BARAJI;
-
-    setResults({ guzAvg: guz, baharAvg: bahar, vizeAvg: vize, neededFinal: needed });
-  };
+    localStorage.setItem('uni_theme_v9', darkMode ? 'dark' : 'light');
+    localStorage.setItem(SCORES_KEY, JSON.stringify(allCourses));
+    localStorage.setItem('uni_class_v9', activeClass);
+  }, [allCourses, activeClass, darkMode]);
 
   // NOT: Artık hem Güz hem Bahar aynı anda render edildiği için
   // updateScore fonksiyonunun hangi dönemi güncellediğini bilmesi gerek.
@@ -476,12 +283,11 @@ export default function Home() {
     }
 
     setAllCourses((prev) => {
-      const classKey = activeClass as keyof AllCoursesData;
       return {
         ...prev,
-        [classKey]: {
-          ...prev[classKey],
-          [period]: prev[classKey][period].map((c) =>
+        [activeClass]: {
+          ...prev[activeClass],
+          [period]: prev[activeClass][period].map((c) =>
             c.id === id ? { ...c, score: value } : c
           ),
         },
@@ -492,29 +298,20 @@ export default function Home() {
   const resetCurrentScores = () => {
     analytics.clearScores(activeClass, activeTab);
 
-    const defaultList = activeClass === 'sinif1' 
-      ? (activeTab === 'guz' ? GUZ_DERSLERI_1 : BAHAR_DERSLERI_1)
-      : (activeTab === 'guz' ? GUZ_DERSLERI_2 : BAHAR_DERSLERI_2);
-
-    const cleanList = defaultList.map(c => ({...c, score: ''}));
     scoreTrackedKeys.current.delete(`${activeClass}-${activeTab}`);
 
-    setAllCourses((prev) => {
-      const classKey = activeClass as keyof AllCoursesData;
-      return {
-        ...prev,
-        [classKey]: {
-          ...prev[classKey],
-          [activeTab]: cleanList,
-        },
-      };
-    });
+    setAllCourses((prev) => ({
+      ...prev,
+      [activeClass]: {
+        ...prev[activeClass],
+        [activeTab]: DEFAULT_COURSES[activeClass][activeTab],
+      },
+    }));
   };
 
-  if (!isLoaded) return null;
-
   // Şu anki sınıfın dersleri (Dönem ayrımı yapmadan alıyoruz, çünkü ikisini de çizeceğiz)
-  const currentClassData: SemesterCourses = allCourses[activeClass as keyof AllCoursesData];
+  const currentClassData = allCourses[activeClass];
+  const results = calculateBlockResults(currentClassData);
   const groupDonem1Courses = activeClass === 'sinif1';
   const guzDisplayItems = buildGroupedCourseList(
     currentClassData.guz,
@@ -557,6 +354,7 @@ export default function Home() {
             <span className="block mt-1 font-medium">{UNI_NAME_LINE2}</span>
           </h1>
           <p className="text-zinc-500 text-[10px] mt-3 font-medium uppercase tracking-[0.3em]">{BASLIK_ALT}</p>
+          <p className="mt-2 text-[10px] text-zinc-500">2026–2027 · Ders blokları · Kredi ağırlıklı</p>
         
           {/* SEÇİM KUTUSU */}
           <div className={`mt-8 inline-flex flex-col p-1.5 rounded-[20px] transition-all w-64 ${darkMode ? 'bg-zinc-900 border border-zinc-800' : 'bg-zinc-100/80 border border-zinc-200'}`}>
@@ -656,18 +454,18 @@ export default function Home() {
           <div className="grid grid-cols-2 gap-4">
             <div className={`p-4 rounded-2xl text-center ${darkMode ? 'bg-zinc-800/50' : 'bg-zinc-50'}`}>
               <p className="text-[9px] font-bold uppercase tracking-widest text-zinc-500 mb-1">Güz Ort.</p>
-              <p className="text-2xl font-bold">{results.guzAvg.toFixed(0)}</p>
+              <p className="text-2xl font-bold">{averageFormat.format(results.guzAvg)}</p>
             </div>
             <div className={`p-4 rounded-2xl text-center ${darkMode ? 'bg-zinc-800/50' : 'bg-zinc-50'}`}>
               <p className="text-[9px] font-bold uppercase tracking-widest text-zinc-500 mb-1">Bahar Ort.</p>
-              <p className="text-2xl font-bold">{results.baharAvg.toFixed(0)}</p>
+              <p className="text-2xl font-bold">{averageFormat.format(results.baharAvg)}</p>
             </div>
           </div>
 
           <div className="text-center">
              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-1">GENEL VİZE ORTALAMASI</p>
              <p className={`text-5xl font-black tracking-tighter ${darkMode ? 'text-white' : 'text-zinc-800'}`}>
-               {results.vizeAvg.toFixed(0)}
+               {averageFormat.format(results.vizeAvg)}
              </p>
              <p className="text-[9px] text-zinc-400 mt-1">(%50 Etkili)</p>
           </div>
