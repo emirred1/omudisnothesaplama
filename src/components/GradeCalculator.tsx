@@ -21,11 +21,10 @@ const clientSnapshot = () => true;
 const serverSnapshot = () => false;
 type Period = keyof SemesterCourses;
 type ClassKey = keyof AllCoursesData;
-type IconName = 'book' | 'moon' | 'sun' | 'arrow' | 'reset' | 'check' | 'info' | 'target';
+type IconName = 'moon' | 'sun' | 'arrow' | 'reset' | 'check' | 'info' | 'target';
 
 function Icon({ name, className }: { name: IconName; className?: string }) {
   const paths: Record<IconName, React.ReactNode> = {
-    book: <><path d="M12 5v15M3 4h5a4 4 0 0 1 4 2 4 4 0 0 1 4-2h5v15h-5a5 5 0 0 0-4 2 5 5 0 0 0-4-2H3Z" /></>,
     moon: <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" />,
     sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4" /></>,
     arrow: <path d="M5 12h14m-6-6 6 6-6 6" />,
@@ -172,8 +171,7 @@ function Calculator() {
       <div className={styles.container}>
         <header className={styles.header}>
           <div className={styles.brand}>
-            <span className={styles.brandMark}><Icon name="book" /></span>
-            <div><span className={styles.brandTitle}>OMÜ <span>Diş Not</span></span><p>Öğrenciden öğrenciye.</p></div>
+            <span className={styles.brandTitle}>OMÜ <span>Diş Not</span></span>
           </div>
           <div className={styles.headerActions}>
             <span className={styles.academicYear}>2026–2027</span>
@@ -189,7 +187,7 @@ function Calculator() {
             <div>
               <p className={styles.eyebrow}><span /> ONDOKUZ MAYIS ÜNİVERSİTESİ · DİŞ HEKİMLİĞİ</p>
               <h1 id="page-title" className={styles.srOnly}>OMÜ Diş Not Hesaplama</h1>
-              <p className={styles.introDescription}>Ders bloğu ortalamanı ve final hedefini birlikte hesaplayalım.</p>
+              <p className={styles.introDescription}>Ders bloğu ortalamanı ve final hedefini hesapla.</p>
             </div>
             <a href="#sonuclar" className={styles.resultLink}>Sonucu gör <Icon name="arrow" /></a>
           </section>
@@ -268,7 +266,7 @@ function Calculator() {
         </main>
 
         <footer className={styles.footer}>
-          <div className={styles.footerTop}><span>Biraz daha net, biraz daha kolay.</span><a href="https://www.instagram.com/emirdemyr/" target="_blank" rel="noopener noreferrer">Made by <strong>Emir</strong> <Icon name="arrow" /></a></div>
+          <div className={styles.footerTop}><a href="https://www.instagram.com/emirdemyr/" target="_blank" rel="noopener noreferrer">Made by <strong>Emir</strong> <Icon name="arrow" /></a></div>
           <p>Bu site, üniversitenin resmî not hesaplama aracı değildir. Hesaplamalar küçük hatalar içerebilir.</p>
         </footer>
       </div>
