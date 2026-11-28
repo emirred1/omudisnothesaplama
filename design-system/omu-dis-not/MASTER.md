@@ -12,7 +12,7 @@ Kaynak: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
 - Kullanıcı isteği: sayfa arka planı aynı kalır (açık: `bg-zinc-50`, koyu: `bg-black`).
 - Inter fontu ve metadata korunur. Yeni font/animasyon kütüphanesi eklenmez.
 - Masaüstü: ders paneli + sağ sonuç paneli. Mobil: tek sütun.
-- Renkler: nötr yüzeyler, turkuaz etkileşimler, koyu yeşil sonuç kartı, açık yeşil final hedefi.
+- Renkler: diğer panellerle uyumlu nötr sonuç kartı ve final hedefi, turkuaz etkileşimler.
 - Hesaplama ve depolama kuralları `src/lib/ders-bloklari.ts` üzerinden devam eder.
 - Renk tokenları ve responsive kurallar: `src/components/GradeCalculator.module.css`.
 - Minimum 44 px kontroller; etiketli not alanları; 0–100 aralığı; görünür klavye odağı.

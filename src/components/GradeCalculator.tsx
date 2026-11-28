@@ -232,7 +232,7 @@ function Calculator() {
 
             <aside id="sonuclar" className={styles.sidebar} aria-labelledby="results-title">
               <section className={styles.resultCard}>
-                <div className={styles.resultHeader}><p className={styles.sectionKicker}>02 / SONUÇLARIN</p><span className={styles.liveBadge}><span /> Anlık</span></div>
+                <p className={`${styles.sectionKicker} ${styles.resultHeader}`}>02 / SONUÇLARIN</p>
                 <h2 id="results-title">Genel vize ortalaman</h2>
                 <div className={styles.average} aria-live="polite" aria-atomic="true"><span className={styles.srOnly}>Genel vize ortalaması: </span>{hasScores ? format.format(results.vizeAvg) : '—'}<span className={styles.outOf}>/ 100</span></div>
                 <p className={styles.resultCaption}>Yıl sonu notuna %50 etkili</p>
